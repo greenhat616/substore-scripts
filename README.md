@@ -49,6 +49,17 @@ Mihomo / Clash 全局覆写「**后处理脚本**」。在 [`powerfullz/override
 >
 > 图标：Koolson/Qure 等主流图标集均无 LM Studio 图标，故爬取官方 Logomark（Simple Icons 收录）存至本仓库 [`icons/`](icons) 并渲染为 PNG（SVG 为原始素材），经 jsDelivr 引用。
 
+## claude-telemetry.js · Claude Code 遥测拦截
+
+在 `convert.js` 之后运行 `claude-telemetry.min.js`。脚本将下列两条精确规则置顶，避免被 CDNResources 和 AIServices 提前匹配。重复运行会合并同域名的 DOMAIN 规则。
+
+```yaml
+- DOMAIN,http-intake.logs.us5.datadoghq.com,REJECT
+- DOMAIN,browser-intake-us5-datadoghq.com,REJECT
+```
+
+规则会影响使用这两个 Datadog 端点的所有应用。保留 `api.anthropic.com` 现有分流，模型请求和第一方事件上报共用此域名。可在 Claude Code 中设置 `DISABLE_TELEMETRY=1` 和 `DISABLE_ERROR_REPORTING=1`。参见 [Anthropic 网络要求](https://code.claude.com/docs/en/network-config#network-access-requirements)。
+
 ## nyanpasu-dns.js · DNS proxy-server-nameserver 去重
 
 改写自 [Clash Nyanpasu 官方 JavaScript 模板](https://nyanpasu.org/)，修复原模板「重复执行会反复 prepend `system`」的问题：
@@ -88,6 +99,7 @@ https://cdn.jsdelivr.net/gh/greenhat616/substore-scripts/meta.min.js
 https://cdn.jsdelivr.net/gh/greenhat616/substore-scripts/nodeseek.min.js
 https://cdn.jsdelivr.net/gh/greenhat616/substore-scripts/lmstudio.min.js
 https://cdn.jsdelivr.net/gh/greenhat616/substore-scripts/nyanpasu-dns.min.js
+https://cdn.jsdelivr.net/gh/greenhat616/substore-scripts/claude-telemetry.min.js
 https://cdn.jsdelivr.net/gh/greenhat616/substore-scripts/632079-poko-bypass.min.js
 ```
 

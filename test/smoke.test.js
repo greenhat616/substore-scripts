@@ -641,3 +641,29 @@ const pokoBypass = require("../632079-poko-bypass.js");
 }
 
 console.log("✓ 632079-poko-bypass smoke tests passed");
+
+// 25. Claude Code 遥测优先于 CDN 和 AI 分流，保留其他规则及顺序。
+{
+  const blockTelemetry = require("../claude-telemetry.js");
+  const keep = [
+    "RULE-SET,CDNResources,静态资源",
+    "DOMAIN,api.anthropic.com,AI服务",
+    "RULE-SET,AIServices,AI服务",
+    "DOMAIN-SUFFIX,datadoghq.com,DIRECT",
+    "MATCH,Final",
+  ];
+  const expected = [
+    "DOMAIN,http-intake.logs.us5.datadoghq.com,REJECT",
+    "DOMAIN,browser-intake-us5-datadoghq.com,REJECT",
+    ...keep,
+  ];
+  const cfg = {
+    rules: [...keep, "DOMAIN, Browser-Intake-US5-Datadoghq.com,DIRECT", expected[0]],
+  };
+  assert.deepStrictEqual(blockTelemetry(cfg).rules, expected);
+  assert.deepStrictEqual(blockTelemetry(cfg).rules, expected);
+  assert.deepStrictEqual(blockTelemetry({}), {});
+  assert.strictEqual(blockTelemetry(null), null);
+}
+
+console.log("✓ claude-telemetry smoke tests passed");
